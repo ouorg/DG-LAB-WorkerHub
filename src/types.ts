@@ -1,9 +1,6 @@
 export interface Env {
   DB: D1Database;
   HUB_KV: KVNamespace;
-  SESSION_KV: KVNamespace;
-  RATE_LIMIT_KV: KVNamespace;
-  CACHE_KV: KVNamespace;
   ASSETS_BUCKET: R2Bucket;
   ARCHIVE_BUCKET: R2Bucket;
   DEVICE_DO: DurableObjectNamespace;

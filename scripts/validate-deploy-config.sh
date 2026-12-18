@@ -21,7 +21,7 @@ require_line '^main = "src/worker.ts"$'
 require_line '^SESSION_TTL_SECONDS = "[0-9]+"$'
 require_line '^SOCKET_PULSE_INTERVAL_MS = "[0-9]+"$'
 require_line '^HEARTBEAT_INTERVAL = "[0-9]+"$'
-require_line '^required = \["LOGIN_PASSWORD"\]$'
+require_line '^required = \["LOGIN_PASSWORD", "BOOTSTRAP_TOKEN"\]$'
 require_line '^binding = "DB"$'
 require_line '^migrations_dir = "migrations"$'
 require_line '^binding = "HUB_KV"$'
@@ -56,9 +56,11 @@ fi
 node -e '
   const fs = require("node:fs");
   const secrets = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-  if (typeof secrets.LOGIN_PASSWORD !== "string" || secrets.LOGIN_PASSWORD.length === 0) {
-    throw new Error("deployment secrets must contain a non-empty LOGIN_PASSWORD");
+  for (const key of ["LOGIN_PASSWORD", "BOOTSTRAP_TOKEN"]) {
+    if (typeof secrets[key] !== "string" || secrets[key].length === 0) {
+      throw new Error("deployment secrets must contain a non-empty " + key);
+    }
   }
 ' "$SECRETS_FILE"
 
-echo "deployment bindings validated: DB, HUB_KV, ASSETS_BUCKET, ARCHIVE_BUCKET, DEVICE_DO, SOCKET_V2_DO, LOGIN_PASSWORD"
+echo "deployment bindings validated: DB, HUB_KV, ASSETS_BUCKET, ARCHIVE_BUCKET, DEVICE_DO, SOCKET_V2_DO, LOGIN_PASSWORD, BOOTSTRAP_TOKEN"
